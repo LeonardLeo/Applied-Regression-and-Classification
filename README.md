@@ -1,43 +1,82 @@
 # Applied Regression and Classification
 
-Comparative modelling of house prices and dry-bean varieties. The dedicated [UK house-price analysis](https://github.com/LeonardLeo/Creating-a-Predictive-Model-and-Analyzing-the-Impact-of-Brexit-on-UK-House-Prices) maintains the regression investigation.
+Two problems underpin this project: estimating UK house prices and identifying dry-bean varieties from their geometric measurements. The [housing analysis](https://github.com/LeonardLeo/UK-House-Prices-and-Brexit-Analysis) examines property transactions and the Brexit period. Here, the focus is on distinguishing seven varieties of dry beans, particularly those with similar measurements.
 
-## Dry-bean classification
+## Where the classifier struggles
 
-The classification experiment uses the public Dry Bean dataset by Koklu and Ozkan (2020), [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/602/dry+bean+dataset), DOI [10.24432/C50S4B](https://doi.org/10.24432/C50S4B), CC BY 4.0. It contains 13,611 records, 16 geometric descriptors and seven bean varieties.
+![Classification errors by variety and accuracy versus accepted prediction coverage](docs/figures/classification-reliability.jpg)
 
-Exact feature duplicates and conflicting labels are checked before splitting. A stratified 75/25 partition reserves the test set; three-fold training-only cross-validation compares a majority baseline, scaled logistic regression, random forest and histogram gradient boosting by macro F1. All test reports include class-level precision, recall and F1. These are fixed model comparisons on one dataset and do not establish performance on new imaging equipment or bean populations.
+Dermason and Sira are the most difficult pair to distinguish. The selected classifier mistakes 63 Dermason beans for Sira and 60 Sira beans for Dermason. Together, these account for 123 of the 260 mistakes in the test set.
 
-## Reproduce
+The experiment uses the [UCI Dry Bean dataset](https://archive.ics.uci.edu/dataset/602/dry+bean+dataset), which contains 13,611 records and 16 geometric measurements. After checking for conflicting labels and removing 68 exact feature duplicates, I split the remaining 13,543 records into 10,157 training observations and 3,386 test observations.
+
+| Classifier | Test accuracy | Test macro F1 |
+| --- | ---: | ---: |
+| Majority baseline | 26.20% | 5.93% |
+| Scaled logistic regression | 91.76% | 93.12% |
+| Random forest | 91.82% | 93.14% |
+| Histogram gradient boosting | 92.32% | 93.60% |
+
+Histogram gradient boosting is selected using mean macro F1 across three stratified training folds. The test partition is kept separate from model fitting and selection.
+
+## When to request a second opinion
+
+A classification system can be useful even when it is uncertain about some observations. I used out-of-fold predictions from the selected classifier to choose the lowest tested confidence threshold that achieved at least 95% accuracy among accepted training predictions.
+
+The resulting threshold was 0.70.
+
+| Test outcome | All predictions | Accepted predictions |
+| --- | ---: | ---: |
+| Observations | 3,386 | 3,160 |
+| Accuracy | 92.32% | 95.00% |
+| Coverage | 100% | 93.33% |
+
+The remaining 226 predictions are flagged for review. This does not mean those classifications are all wrong. It means the model's highest class score is below the threshold.
+
+Coverage also varies by variety. Sira has the lowest acceptance rate (87.41%) and the lowest accuracy among accepted observations (92.01%). Dermason has 90.64% coverage and 95.02% accepted accuracy. All 130 Bombay observations are accepted and correctly classified in this particular test partition.
+
+The 95% training target is not a guarantee for every class or future dataset. The scores have not been calibrated as probabilities, and the evaluation does not establish reliability on new imaging equipment or bean populations.
+
+## Measurement sensitivity
+
+![Decrease in macro F1 when groups of related measurements are shuffled](docs/figures/measurement-sensitivity.jpg)
+
+I shuffled groups of related measurements together across test observations, leaving the fitted classifier unchanged. Each group was shuffled six times.
+
+| Measurement group | Mean decrease in macro F1 |
+| --- | ---: |
+| Size | 0.467 |
+| Outline ratios | 0.368 |
+| Shape factors | 0.105 |
+
+The size measurements produced the largest performance decrease. These are measures of sensitivity to disruption, not evidence of causal importance or the performance of a model trained without those features. Shuffling can create unrealistic combinations of correlated measurements.
+
+## Run the analysis
+
+With Python 3.11:
 
 ```bash
-pip install -r requirements-analysis.txt
-python -m unittest -v test_bean_analysis
+python -m pip install -r requirements-analysis.txt
+python -m unittest -v test_bean_analysis test_predict_bean
 python download_beans.py
 python bean_analysis.py
+python predict_bean.py results/example_measurements.json
 ```
 
-The workflow produces classification reports, input fingerprint and analytical charts. The source files are included in their respective project directories.
+The download script retrieves the attributed UCI dataset and checks its dimensions. The analysis checks finite measurements, duplicates and conflicting labels before splitting the data.
 
-## Verified results
+The prediction command takes a JSON object containing all 16 geometric measurements and returns the predicted variety, class scores, confidence threshold and whether the result is accepted. It uses the model and threshold generated by the analysis. Only load a joblib model you generated yourself.
 
-The [validated run](https://github.com/LeonardLeo/Applied-Regression-and-Classification/actions/runs/47789791489) processed all 13,611 source records. Sixty-eight exact feature duplicates were removed and no conflicting-label feature groups were found. The remaining 13,543 records were split into 10,157 training and 3,386 evaluation records.
+| Output in `results/` | Contents |
+| --- | --- |
+| `metrics.json` | Data checks, source fingerprint and model evaluation |
+| `reliability.json` | Error counts, threshold and selective prediction results |
+| `training_selective.csv`, `test_selective.csv` | Accuracy and coverage at each threshold |
+| `class_coverage.csv` | Accepted predictions by variety |
+| `measurement_sensitivity.csv` | Grouped permutation results |
+| `classification_reliability.png`, `measurement_sensitivity.png` | Figures shown above |
+| `bean_classifier.joblib`, `example_measurements.json` | Locally fitted classifier and example input |
 
-| Classifier | Held-out accuracy | Held-out macro F1 |
-| --- | ---: | ---: |
-| Majority | 0.2620 | 0.0593 |
-| Scaled logistic regression | 0.9176 | 0.9312 |
-| Random forest | 0.9182 | 0.9314 |
-| Histogram gradient boosting | 0.9232 | 0.9360 |
+The [numerical summary](docs/reliability-summary.json) records the results shown here. The housing and classification coursework scripts are retained in `Solution/`.
 
-Histogram gradient boosting was selected by training-fold macro F1. Its held-out class F1 was lowest for SIRA (0.8681), and highest for BOMBAY (1.0000 on this particular partition, not a general performance guarantee). The public source CSV fingerprint is `a427b53eafd5bf50af0798873311f2103c46d0576371dae8fa6c4853480bf3ca`.
-
-## Local prediction
-
-The selected training-fold model is refitted on the training partition and saved as `results/bean_classifier.joblib`. Use `python predict_bean.py measurements.json` with a JSON object containing all 16 measured geometric features. Only load the model generated by your own run; joblib files are executable serialised objects. The interface validates the feature set and finite numeric values. Predictions apply only to the known seven classes and this feature definition.
-
-## Generated figures
-
-![model comparison](docs/figures/model_comparison.jpg)
-
-![confusion matrix](docs/figures/confusion_matrix.jpg)
+Data: Koklu and Ozkan (2020), Dry Bean, UCI Machine Learning Repository. [DOI: 10.24432/C50S4B](https://doi.org/10.24432/C50S4B), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

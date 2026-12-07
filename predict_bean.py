@@ -9,7 +9,15 @@ def inputs(values):
     for v in values.values():
         if isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v):raise ValueError("Features must be finite numbers.")
     return pd.DataFrame([[values[c] for c in FEATURES]],columns=FEATURES)
+def prediction(m,x,threshold):
+    probs=m.predict_proba(x)[0]
+    index=int(probs.argmax())
+    return {"class":str(m.classes_[index]),"confidence_score":float(probs[index]),
+        "accepted":bool(probs[index]>=threshold) if threshold is not None else False,
+        "threshold":threshold,"scores":{str(k):float(v) for k,v in zip(m.classes_,probs)}}
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("measurements",type=Path);a=p.parse_args()
     m=joblib.load(ROOT/"results/bean_classifier.joblib")
-    print(json.dumps({"class":str(m.predict(inputs(json.loads(a.measurements.read_text())))[0])}))
+    x=inputs(json.loads(a.measurements.read_text()))
+    summary=json.loads((ROOT/"results/reliability.json").read_text())
+    print(json.dumps(prediction(m,x,summary["threshold"])))

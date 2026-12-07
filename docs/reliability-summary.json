@@ -1,0 +1,311 @@
+{
+  "class_coverage": [
+    {
+      "class": "BARBUNYA",
+      "total": 330,
+      "accepted": 313,
+      "coverage": 0.9484848484848485,
+      "accuracy": 0.9424920127795527
+    },
+    {
+      "class": "BOMBAY",
+      "total": 130,
+      "accepted": 130,
+      "coverage": 1,
+      "accuracy": 1
+    },
+    {
+      "class": "CALI",
+      "total": 408,
+      "accepted": 401,
+      "coverage": 0.9828431372549019,
+      "accuracy": 0.9501246882793017
+    },
+    {
+      "class": "DERMASON",
+      "total": 887,
+      "accepted": 804,
+      "coverage": 0.9064261555806088,
+      "accuracy": 0.9502487562189055
+    },
+    {
+      "class": "HOROZ",
+      "total": 465,
+      "accepted": 447,
+      "coverage": 0.9612903225806452,
+      "accuracy": 0.9686800894854586
+    },
+    {
+      "class": "SEKER",
+      "total": 507,
+      "accepted": 489,
+      "coverage": 0.9644970414201184,
+      "accuracy": 0.9591002044989775
+    },
+    {
+      "class": "SIRA",
+      "total": 659,
+      "accepted": 576,
+      "coverage": 0.874051593323217,
+      "accuracy": 0.9201388888888888
+    }
+  ],
+  "labels": [
+    "BARBUNYA",
+    "BOMBAY",
+    "CALI",
+    "DERMASON",
+    "HOROZ",
+    "SEKER",
+    "SIRA"
+  ],
+  "confusion": [
+    [
+      304,
+      0,
+      15,
+      1,
+      0,
+      7,
+      3
+    ],
+    [
+      0,
+      130,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      11,
+      0,
+      384,
+      0,
+      9,
+      2,
+      2
+    ],
+    [
+      0,
+      0,
+      0,
+      812,
+      1,
+      11,
+      63
+    ],
+    [
+      0,
+      0,
+      7,
+      5,
+      443,
+      0,
+      10
+    ],
+    [
+      5,
+      0,
+      0,
+      11,
+      0,
+      477,
+      14
+    ],
+    [
+      4,
+      0,
+      0,
+      60,
+      11,
+      8,
+      576
+    ]
+  ],
+  "largest_errors": [
+    {
+      "actual": "DERMASON",
+      "predicted": "SIRA",
+      "count": 63
+    },
+    {
+      "actual": "SIRA",
+      "predicted": "DERMASON",
+      "count": 60
+    },
+    {
+      "actual": "BARBUNYA",
+      "predicted": "CALI",
+      "count": 15
+    },
+    {
+      "actual": "SEKER",
+      "predicted": "SIRA",
+      "count": 14
+    },
+    {
+      "actual": "CALI",
+      "predicted": "BARBUNYA",
+      "count": 11
+    }
+  ],
+  "threshold": 0.7,
+  "training_curve": [
+    {
+      "threshold": 0,
+      "accepted": 10157,
+      "coverage": 1,
+      "accuracy": 0.9276361130254996
+    },
+    {
+      "threshold": 0.5,
+      "accepted": 10122,
+      "coverage": 0.9965541006202618,
+      "accuracy": 0.9298557597312784
+    },
+    {
+      "threshold": 0.6,
+      "accepted": 9904,
+      "coverage": 0.9750910701978931,
+      "accuracy": 0.9396203554119548
+    },
+    {
+      "threshold": 0.7,
+      "accepted": 9656,
+      "coverage": 0.9506744117357487,
+      "accuracy": 0.950082850041425
+    },
+    {
+      "threshold": 0.8,
+      "accepted": 9401,
+      "coverage": 0.9255685733976567,
+      "accuracy": 0.9577704499521328
+    },
+    {
+      "threshold": 0.85,
+      "accepted": 9209,
+      "coverage": 0.9066653539430934,
+      "accuracy": 0.963731132587686
+    },
+    {
+      "threshold": 0.9,
+      "accepted": 8966,
+      "coverage": 0.8827409668209116,
+      "accuracy": 0.9699977693508811
+    },
+    {
+      "threshold": 0.95,
+      "accepted": 8574,
+      "coverage": 0.8441468937678448,
+      "accuracy": 0.9778399813389317
+    },
+    {
+      "threshold": 0.97,
+      "accepted": 8311,
+      "coverage": 0.8182534212858127,
+      "accuracy": 0.9815906629767778
+    },
+    {
+      "threshold": 0.99,
+      "accepted": 7658,
+      "coverage": 0.7539627842866988,
+      "accuracy": 0.9896839905980673
+    }
+  ],
+  "test_curve": [
+    {
+      "threshold": 0,
+      "accepted": 3386,
+      "coverage": 1,
+      "accuracy": 0.9232132309509746
+    },
+    {
+      "threshold": 0.5,
+      "accepted": 3359,
+      "coverage": 0.9920259893679858,
+      "accuracy": 0.9267639178326883
+    },
+    {
+      "threshold": 0.6,
+      "accepted": 3255,
+      "coverage": 0.9613112817483757,
+      "accuracy": 0.9385560675883257
+    },
+    {
+      "threshold": 0.7,
+      "accepted": 3160,
+      "coverage": 0.9332545776727702,
+      "accuracy": 0.95
+    },
+    {
+      "threshold": 0.8,
+      "accepted": 3019,
+      "coverage": 0.8916125221500295,
+      "accuracy": 0.9629016230539914
+    },
+    {
+      "threshold": 0.85,
+      "accepted": 2914,
+      "coverage": 0.8606024808033077,
+      "accuracy": 0.9711736444749485
+    },
+    {
+      "threshold": 0.9,
+      "accepted": 2787,
+      "coverage": 0.82309509746013,
+      "accuracy": 0.9784714747039828
+    },
+    {
+      "threshold": 0.95,
+      "accepted": 2606,
+      "coverage": 0.7696396928529238,
+      "accuracy": 0.986569455103607
+    },
+    {
+      "threshold": 0.97,
+      "accepted": 2457,
+      "coverage": 0.72563496751329,
+      "accuracy": 0.9898249898249898
+    },
+    {
+      "threshold": 0.99,
+      "accepted": 2078,
+      "coverage": 0.6137034849379799,
+      "accuracy": 0.9966313763233878
+    }
+  ],
+  "group_permutation": [
+    {
+      "group": "Size",
+      "mean_drop": 0.46673805370844335,
+      "min_drop": 0.43794722842097156,
+      "max_drop": 0.47916372144255
+    },
+    {
+      "group": "Outline ratios",
+      "mean_drop": 0.36759287934300455,
+      "min_drop": 0.3554751160954319,
+      "max_drop": 0.37722415349624816
+    },
+    {
+      "group": "Shape factors",
+      "mean_drop": 0.10537269500116903,
+      "min_drop": 0.09953251841448629,
+      "max_drop": 0.11043469586045795
+    }
+  ],
+  "training_at_threshold": {
+    "threshold": 0.7,
+    "accepted": 9656,
+    "coverage": 0.9506744117357487,
+    "accuracy": 0.950082850041425
+  },
+  "test_at_threshold": {
+    "threshold": 0.7,
+    "accepted": 3160,
+    "coverage": 0.9332545776727702,
+    "accuracy": 0.95
+  }
+}

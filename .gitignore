@@ -1,2 +1,7 @@
-# Ignore directories
 COURSE WORK - 2/Datasets
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+results/
+data/
