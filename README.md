@@ -1,15 +1,20 @@
 # Applied Regression and Classification
 
-Two modelling investigations: UK house-price regression and classification of dry-bean varieties.
-
-## House-price regression
-
-[Notebook](Solution/Section1/Section1_Solution_Notebook.ipynb) and supporting scripts compare linear, ridge, lasso, nearest-neighbour and stochastic-gradient regression. The dedicated [Brexit and UK house-price analysis](https://github.com/LeonardLeo/Creating-a-Predictive-Model-and-Analyzing-the-Impact-of-Brexit-on-UK-House-Prices) retains the wider study.
+Comparative modelling of house prices and dry-bean varieties. The dedicated [UK house-price analysis](https://github.com/LeonardLeo/Creating-a-Predictive-Model-and-Analyzing-the-Impact-of-Brexit-on-UK-House-Prices) maintains the regression investigation.
 
 ## Dry-bean classification
 
-The [classification implementation](Solution/Section2/solution_2.py) investigates feature standardisation, linear discriminant analysis, Gaussian naive Bayes, logistic regression, nearest neighbours, random forests and XGBoost, together with resampling and ensembles.
+The maintained classification experiment uses the independently sourced public Dry Bean dataset by Koklu and Ozkan (2020), [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/602/dry+bean+dataset), DOI [10.24432/C50S4B](https://doi.org/10.24432/C50S4B), CC BY 4.0. It contains 13,611 records, 16 geometric descriptors and seven bean varieties. This public snapshot is a separately attributed input, rather than a claim that an earlier missing workbook was recovered.
 
-![Recorded model comparison](Solution/Section2/outputs/algorithm%20metrics.PNG)
+Exact feature duplicates and conflicting labels are checked before splitting. A stratified 75/25 partition reserves the test set; three-fold training-only cross-validation compares a majority baseline, scaled logistic regression, random forest and histogram gradient boosting by macro F1. All test reports include class-level precision, recall and F1. These are fixed model comparisons on one dataset and do not establish performance on new imaging equipment or bean populations.
 
-The source workbook is not present in the repository. Recorded model results are historical outputs, not a fresh evaluation. A reproducible comparison requires an authorised dataset and training-fold-only preprocessing and resampling.
+## Reproduce
+
+```bash
+pip install -r requirements-analysis.txt
+python -m unittest -v test_bean_analysis
+python download_beans.py
+python bean_analysis.py
+```
+
+The workflow produces classification reports, input fingerprint and analytical charts. The source files are retained in their original locations.
