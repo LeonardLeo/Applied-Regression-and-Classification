@@ -3,7 +3,7 @@ from pathlib import Path
 from urllib.request import urlopen
 import io,zipfile
 import pandas as pd
-URL="https://archive.ics.uci.edu/static/public/602/dry+bean.zip"
+URL="https://archive.ics.uci.edu/ml/machine-learning-databases/00602/DryBeanDataset.zip"
 out=Path("data");out.mkdir(exist_ok=True);target=out/"dry_bean.csv"
 with urlopen(URL,timeout=90) as r:
     content=r.read(15_000_001)
