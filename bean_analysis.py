@@ -2,6 +2,7 @@
 from pathlib import Path
 import argparse,hashlib,json
 import numpy as np,pandas as pd
+import joblib
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import RandomForestClassifier,HistGradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression
@@ -39,6 +40,10 @@ def run(path,out):
         reports[name]=classification_report(y.iloc[te],pred,labels=labels,output_dict=True,zero_division=0)
     best=max(scores,key=lambda n:np.mean(scores[n]))
     out.mkdir(parents=True,exist_ok=True)
+    chosen=models()[best].fit(X.iloc[tr],y.iloc[tr])
+    joblib.dump(chosen,out/"bean_classifier.joblib")
+    loaded=joblib.load(out/"bean_classifier.joblib")
+    np.testing.assert_array_equal(loaded.predict(X.iloc[te]),predictions[best])
     report={"quality":q,"source_sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"training_rows":len(tr),"test_rows":len(te),"cv_macro_f1":scores,"selected_by_training_cv":best,"test_reports":reports}
     (out/"metrics.json").write_text(json.dumps(report,indent=2)+"\n")
     fig,ax=plt.subplots(figsize=(8,6),constrained_layout=True)

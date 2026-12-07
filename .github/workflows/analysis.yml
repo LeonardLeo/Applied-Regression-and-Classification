@@ -18,9 +18,10 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -r requirements-analysis.txt
-      - run: python -m unittest -v test_bean_analysis
+      - run: python -m unittest -v test_bean_analysis test_predict_bean
       - run: python download_beans.py
       - run: python bean_analysis.py
+      - run: python review_charts.py
       - uses: actions/upload-artifact@v4
         with:
           name: dry-bean-evaluation
