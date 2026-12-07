@@ -79,7 +79,8 @@ def render(labels, cm, oof, test, threshold, importance, out):
         if pt["accuracy"] is not None:
             ax2.scatter(pt["coverage"],pt["accuracy"],s=100,facecolors="none",edgecolors=INK,lw=1.5,zorder=5)
     ax2.axhline(.95,ls="--",lw=1,color="#a9a2ad")
-    ax2.set(xlim=(0,1.03),ylim=(.85,1.005),xlabel="Share of predictions accepted",ylabel="Accuracy among accepted")
+    min_cov=min(p["coverage"] for p in oof+test if p["accuracy"] is not None)
+    ax2.set(xlim=(max(0,np.floor(min_cov*10)/10-.03),1.03),ylim=(.90,1.005),xlabel="Share of predictions accepted",ylabel="Accuracy among accepted")
     ax2.xaxis.set_major_formatter(PercentFormatter(1));ax2.yaxis.set_major_formatter(PercentFormatter(1))
     ax2.grid(alpha=.18);ax2.spines[["top","right"]].set_visible(False)
     ax2.legend(loc="lower left",fontsize=9,frameon=False)
@@ -90,7 +91,7 @@ def render(labels, cm, oof, test, threshold, importance, out):
     fig,ax=plt.subplots(figsize=(11,5.2),facecolor=PAPER)
     fig.subplots_adjust(left=.22,right=.90,top=.68,bottom=.23)
     fig.text(.07,.92,"MEASUREMENT SENSITIVITY",fontsize=11,weight="bold",color=PURPLE)
-    fig.text(.07,.81,"What happens when measurement groups are shuffled?",fontsize=22,weight="bold",color=INK)
+    fig.text(.07,.81,"Sensitivity to groups of measurements",fontsize=22,weight="bold",color=INK)
     for i,r in enumerate(importance):
         ax.plot([r["min_drop"],r["max_drop"]],[i,i],lw=2,color=PURPLE)
         ax.scatter(r["mean_drop"],i,s=85,color=OCHRE,zorder=3)
@@ -103,6 +104,7 @@ def render(labels, cm, oof, test, threshold, importance, out):
 def run_reliability(model, Xtr,ytr,Xte,yte,cv,labels,out):
     from sklearn.base import clone
     oof_prob=cross_val_predict(clone(model),Xtr,ytr,cv=cv,method="predict_proba")
+    if list(model.classes_)!=list(labels): raise ValueError("Probability columns do not match labels")
     test_prob=model.predict_proba(Xte)
     oof=selective(ytr,labels,oof_prob)
     test=selective(yte,labels,test_prob)
@@ -111,7 +113,15 @@ def run_reliability(model, Xtr,ytr,Xte,yte,cv,labels,out):
     importance=group_permutation(model,Xte,yte,labels)
     off=[{"actual":a,"predicted":b,"count":int(cm[i,j])} for i,a in enumerate(labels) for j,b in enumerate(labels) if i!=j]
     off.sort(key=lambda r:-r["count"])
-    result={"labels":list(labels),"confusion":cm.tolist(),"largest_errors":off[:5],"threshold":threshold,
+    y=np.asarray(yte); pred=np.asarray(labels)[test_prob.argmax(axis=1)]
+    accepted=test_prob.max(axis=1)>=threshold if threshold is not None else np.zeros(len(y),dtype=bool)
+    per_class=[]
+    for label in labels:
+        mask=y==label; keep=mask & accepted; n=int(keep.sum())
+        per_class.append({"class":label,"total":int(mask.sum()),"accepted":n,"coverage":float(n/mask.sum()),"accuracy":float((pred[keep]==y[keep]).mean()) if n else None})
+    assert sum(row["accepted"] for row in per_class)==int(accepted.sum())
+    pd.DataFrame(per_class).to_csv(out/"class_coverage.csv",index=False)
+    result={"class_coverage":per_class,"labels":list(labels),"confusion":cm.tolist(),"largest_errors":off[:5],"threshold":threshold,
         "training_curve":oof,"test_curve":test,"group_permutation":importance,
         "training_at_threshold":next((r for r in oof if r["threshold"]==threshold),None),
         "test_at_threshold":next((r for r in test if r["threshold"]==threshold),None)}

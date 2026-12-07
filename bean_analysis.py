@@ -54,5 +54,14 @@ def run(path,out):
     print(json.dumps(report,indent=2))
     from bean_reliability import run_reliability
     run_reliability(chosen,X.iloc[tr],y.iloc[tr],X.iloc[te],y.iloc[te],cv,labels,out)
+    from predict_bean import prediction,inputs
+    threshold=json.loads((out/"reliability.json").read_text())["threshold"]
+    sample=X.iloc[te[0]].to_dict()
+    decision=prediction(loaded,inputs(sample),threshold)
+    assert decision["class"]==predictions[best][0]
+    assert abs(sum(decision["scores"].values())-1)<1e-9
+    assert decision["accepted"]==(decision["confidence_score"]>=threshold if threshold is not None else False)
+    (out/"example_measurements.json").write_text(json.dumps(sample,indent=2)+"\n")
+    print("Verified prediction from saved classifier on a held-out record.")
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--data",type=Path,default=ROOT/"data/dry_bean.csv");p.add_argument("--output",type=Path,default=ROOT/"results");a=p.parse_args();run(a.data,a.output)
